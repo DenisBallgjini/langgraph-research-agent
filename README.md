@@ -297,7 +297,8 @@ ResearchAI is an experimental AI engineering portfolio project, not a production
 
 **Denis Ballgjini**
 
-Computer Science Student | AI Engineering Portfolio
+Computer Engineering Student | AI Engineering Portfolio, Focused on AI Engineering, LLM Applications and
+Intelligent Agent Systems.
 
 [GitHub Profile](https://github.com/DenisBallgjini)
 
