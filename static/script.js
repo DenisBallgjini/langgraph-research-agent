@@ -149,7 +149,7 @@ function renderSources(sources) {
         }
 
         const snippet = document.createElement("p");
-        snippet.textContent = source.snippet;
+        snippet.textContent = (source.origin || "Search snippet") + " · " + source.snippet;
 
         item.append(title, link, snippet);
         sourceList.appendChild(item);
@@ -164,7 +164,7 @@ function renderResult(data) {
     // Match the source IDs supplied to the report writer.
     currentSources = data.sources.slice(0, 10);
 
-    sourceCount.textContent = data.sources.length;
+    sourceCount.textContent = currentSources.length;
     roundCount.textContent = data.iterations;
     executionTime.textContent = `${data.elapsed.toFixed(1)}s`;
 
@@ -317,7 +317,7 @@ downloadButton.addEventListener("click", () => {
     if (!currentReport) return;
 
     const references = currentSources.map((source, index) =>
-        `[${index + 1}] ${source.title}\n${source.url}`
+        `[${index + 1}] ${source.title} (${source.origin || "Search snippet"})\n${source.url}`
     ).join("\n\n");
 
     const content =
