@@ -1,17 +1,19 @@
 """Bounded public HTTPS reading, passage ranking and citation checks."""
 
-import ssl
-import certifi
 import http.client
 import ipaddress
 import re
 import socket
+import ssl
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
+import certifi
 from lxml import etree, html
+
+from documents import date_label, pdf_pages
 
 LIMIT = 1_500_000
 STOP = set("the what which how why does that with from into and are for this their between".split())
@@ -56,7 +58,7 @@ def read_page(url, redirects=1):
         conn.request(
             "GET",
             urlunsplit(("", "", parsed.path or "/", parsed.query, "")),
-            headers={"User-Agent": "ResearchAI/1.0", "Accept": "text/html"},
+            headers={"User-Agent": "ResearchAI/1.0", "Accept": "text/html, application/pdf"},
         )
         response = conn.getresponse()
         if redirects and response.status in (301, 302, 303, 307, 308):
@@ -65,7 +67,10 @@ def read_page(url, redirects=1):
                 conn.close()
                 return read_page(target, redirects - 1)
             return b""
-        if response.status != 200 or response.headers.get_content_type() != "text/html":
+        if response.status != 200 or response.headers.get_content_type() not in (
+            "text/html",
+            "application/pdf",
+        ):
             return b""
         if response.length is not None and response.length > LIMIT:
             return b""
@@ -82,9 +87,30 @@ def read_page(url, redirects=1):
 
 
 def extract(body, question):
+    return inspect_body(body, question).get("snippet", "")
+
+
+def inspect_body(body, question):
     if not body:
-        return ""
+        return {}
+    if body.startswith(b"%PDF-"):
+        options = []
+        for page, text in pdf_pages(body).get("pages", []):
+            for start in range(0, len(text), 500):
+                part = text[start : start + 600]
+                score = len(terms(part) & terms(question))
+                if score and len(part) >= 50:
+                    options.append((score, page, part))
+        if not options:
+            return {}
+        _, page, part = max(options, key=lambda item: item[0])
+        return dict(snippet=part, origin="PDF excerpt", page=page, published="")
+
     root = html.fromstring(body, parser=html.HTMLParser(no_network=True))
+    dates = root.xpath(
+        '//meta[@property="article:published_time" or @name="citation_publication_date" or @itemprop="datePublished"]/@content | //time[@itemprop="datePublished"]/@datetime'
+    )
+    published = next((date_label(d) for d in dates if date_label(d)), "")
     for node in root.xpath("//nav|//footer|//header|//aside|//script|//style|//form|//noscript"):
         node.drop_tree()
     keywords = terms(question)
@@ -110,7 +136,7 @@ def extract(body, question):
                 if start == 0 and terms(heading) & keywords:
                     definitions.add(part)
     frequency = Counter(word for matched in candidates.values() for word in matched)
-    return max(
+    passage = max(
         candidates,
         key=lambda part: (
             part in definitions,
@@ -119,33 +145,57 @@ def extract(body, question):
         default="",
     )
 
+    return dict(snippet=passage, origin="Page excerpt", published=published) if passage else {}
+
+
+def provenance(row):
+    host = (urlsplit(row["url"]).hostname or "").lower().removeprefix("www.")
+    affiliation = (
+        "Government domain"
+        if host.endswith((".gov", ".gov.uk", ".gov.au"))
+        else ("Academic domain" if host.endswith((".edu", ".ac.uk", ".edu.au")) else "Other domain")
+    )
+    return dict(host=host, affiliation=affiliation)
+
 
 def enrich(question, sources):
     def read(source):
         if "origin" in source:
             return source
         try:
-            passage = extract(read_page(source["url"]), question)
-        except (OSError, ValueError, http.client.HTTPException, etree.LxmlError, OverflowError):
-            passage = ""
-        return dict(
-            source,
-            origin="Page excerpt" if passage else "Search snippet",
-            snippet=passage or clean(source["snippet"])[:400],
-        )
+            details = inspect_body(read_page(source["url"]), question)
+        except (
+            OSError,
+            ValueError,
+            http.client.HTTPException,
+            etree.LxmlError,
+            OverflowError,
+            LookupError,
+        ):
+            details = {}
+        if not details:
+            details = dict(
+                origin="Search snippet", snippet=clean(source["snippet"])[:400], published=""
+            )
+        return dict(source, **details)
 
     with ThreadPoolExecutor(max_workers=5) as pool:
         rows = list(pool.map(read, sources))
     keywords = terms(question)
 
     def score(row):
-        return (len(keywords & terms(row["snippet"])), row["origin"] == "Page excerpt")
+        return (
+            len(keywords & terms(row["snippet"])),
+            row["origin"] != "Search snippet",
+            bool(row.get("published")),
+        )
 
     # Prefer different publishers before filling remaining slots from the same site.
     first, rest, domains = [], [], set()
     for row in sorted(rows, key=score, reverse=True):
         try:
-            host = urlsplit(row["url"]).hostname
+            row = {**row, **provenance(row)}
+            host = row["host"]
         except ValueError:
             continue
         (rest if host in domains else first).append(row)
@@ -160,6 +210,9 @@ def packet(sources):
             "title": clean(s["title"])[:120],
             "origin": s.get("origin", "Search snippet"),
             "passage": clean(s["snippet"])[:600],
+            "published": s.get("published", ""),
+            "publisher": s.get("host", ""),
+            "page": s.get("page"),
         }
         for i, s in enumerate(sources[:10], 1)
     ]

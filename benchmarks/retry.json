@@ -1,0 +1,59 @@
+{
+  "question": "How do solar and lunar eclipses differ in the positions of Earth and the Moon?",
+  "seconds": 68.47,
+  "model": "qwen3:4b",
+  "sources": [
+    {
+      "url": "https://www.britannica.com/science/How-are-solar-eclipses-different-from-lunar-eclipses",
+      "origin": "Search snippet",
+      "published": "",
+      "page": null
+    },
+    {
+      "url": "https://science.nasa.gov/moon/eclipses/",
+      "origin": "Page excerpt",
+      "published": "2023-06-06",
+      "page": null
+    },
+    {
+      "url": "https://www.space.com/difference-between-solar-eclipse-lunar-eclipse",
+      "origin": "Search snippet",
+      "published": "",
+      "page": null
+    },
+    {
+      "url": "https://spaceplace.nasa.gov/eclipses/en/",
+      "origin": "Page excerpt",
+      "published": "",
+      "page": null
+    },
+    {
+      "url": "https://www.britannica.com/story/how-do-you-tell-the-difference-between-total-annular-solar-and-lunar-eclipses",
+      "origin": "Search snippet",
+      "published": "",
+      "page": null
+    }
+  ],
+  "domains": 4,
+  "findings": 4,
+  "exact_matches": 4,
+  "claims": [
+    {
+      "claim": "Solar eclipses occur when the Moon passes between Earth and the Sun",
+      "source": 1
+    },
+    {
+      "claim": "Lunar eclipses occur when Earth passes between the Sun and the Moon",
+      "source": 5
+    },
+    {
+      "claim": "Solar eclipses happen during the new moon phase",
+      "source": 1
+    },
+    {
+      "claim": "Lunar eclipses involve Earth\u2019s shadow obscuring the Moon",
+      "source": 2
+    }
+  ],
+  "removed": 1
+}

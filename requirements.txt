@@ -1,9 +1,9 @@
-langgraph
-langchain
-langchain-ollama
-pydantic
-ddgs
-flask
-pytest
+langgraph>=1.1,<2
+langchain-ollama>=1.1,<2
+ddgs>=9,<10
+flask>=3.1,<4
+pytest>=8,<10
 lxml>=5,<7
 certifi>=2024.7.4
+pypdf>=6,<8
+reportlab>=4,<6

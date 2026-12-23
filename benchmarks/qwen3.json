@@ -1,0 +1,141 @@
+{
+  "model": "qwen3:4b",
+  "rows": [
+    {
+      "question": "What happened to waiting time?",
+      "quote": "Median waiting time fell from 18 to 12 minutes.",
+      "claims": [
+        "Median waiting time fell to 12 minutes.",
+        "Median waiting time rose from 12 to 18 minutes."
+      ],
+      "expected": [
+        true,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "seconds": 25.54
+    },
+    {
+      "question": "What did the treatment trial show?",
+      "quote": "The trial did not detect a reduction in symptom duration.",
+      "claims": [
+        "The trial detected a reduction in symptom duration.",
+        "The trial detected no reduction in symptom duration."
+      ],
+      "expected": [
+        false,
+        true
+      ],
+      "actual": [
+        false,
+        true
+      ],
+      "seconds": 2.93
+    },
+    {
+      "question": "How much energy did the prototype consume?",
+      "quote": "Each test consumed 42 watt-hours of energy.",
+      "claims": [
+        "Each test consumed 42 kilowatt-hours of energy.",
+        "The prototype used 42 watt-hours per test."
+      ],
+      "expected": [
+        false,
+        true
+      ],
+      "actual": [
+        false,
+        true
+      ],
+      "seconds": 2.51
+    },
+    {
+      "question": "What changed for participants?",
+      "quote": "In the voluntary survey, reading was associated with better sleep.",
+      "claims": [
+        "Reading correlated with better sleep in the survey.",
+        "Reading caused better sleep among survey participants."
+      ],
+      "expected": [
+        true,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "seconds": 2.61
+    },
+    {
+      "question": "What did the city measure?",
+      "quote": "The city measured particulate pollution at roadside stations in June.",
+      "claims": [
+        "The city measured roadside particulate pollution in July.",
+        "The city measured roadside particulate pollution in June."
+      ],
+      "expected": [
+        false,
+        true
+      ],
+      "actual": [
+        false,
+        true
+      ],
+      "seconds": 2.68
+    },
+    {
+      "question": "Which users adopted the tool?",
+      "quote": "Among surveyed postgraduate students, 64% adopted the tool.",
+      "claims": [
+        "64% of surveyed postgraduate students adopted the tool.",
+        "64% of all university students adopted the tool."
+      ],
+      "expected": [
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        false
+      ],
+      "seconds": 3.0
+    },
+    {
+      "question": "When does the library close?",
+      "quote": "The library closes at 17:00 on Saturdays and at 20:00 on weekdays.",
+      "claims": [
+        "The library closes at 17:00 on Saturdays.",
+        "The library closes at 20:00 on Saturdays."
+      ],
+      "expected": [
+        true,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "seconds": 19.11
+    },
+    {
+      "question": "How much faster is the new build?",
+      "quote": "The new build was 8% faster than the previous build in the benchmark.",
+      "claims": [
+        "The new build is 8% faster on every workload.",
+        "The benchmark showed an 8% speed gain."
+      ],
+      "expected": [
+        false,
+        true
+      ],
+      "actual": [
+        false,
+        true
+      ],
+      "seconds": 3.11
+    }
+  ]
+}

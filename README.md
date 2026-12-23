@@ -1,306 +1,107 @@
+# ResearchAI v1.0
 
-# ResearchAI — Autonomous Research Agent
+Ask a question, follow the search and inspect the passage behind each finding. ResearchAI uses LangGraph to coordinate web research and Ollama to plan, write and review reports on your computer.
 
-An autonomous AI-powered research agent built with LangGraph, Ollama and Flask. ResearchAI transforms natural language questions into structured research reports through adaptive web research, evidence evaluation and iterative reasoning.
+[Watch the 26-second demo](docs/demo.mp4) · [Evaluation results](docs/evaluation.md) · [Release notes](docs/RELEASE.md)
 
-The application runs inference locally using Llama 3.2 3B, without requiring paid LLM APIs.
+![ResearchAI question editor and research depth controls](screenshots/dashboard.png)
 
-![Python](https://img.shields.io/badge/Python-3.12-blue)
-![LangGraph](https://img.shields.io/badge/Framework-LangGraph-purple)
-![Ollama](https://img.shields.io/badge/LLM-Ollama-black)
-![Flask](https://img.shields.io/badge/Backend-Flask-green)
-![Tests](https://img.shields.io/badge/Tests-36%20passed-brightgreen)
+## Run locally
 
-## Dashboard
-
-![ResearchAI Dashboard](screenshots/dashboard.png)
-
-## Key Features
-
-- Autonomous multi-step research planning
-- Adaptive research based on evidence evaluation
-- Conditional routing with LangGraph
-- Multi-provider web search with automatic fallback
-- Source deduplication and accumulation
-- Structured research report generation
-- Source ID and quote matching
-- Local LLM inference through Ollama
-- Real-time agent activity streaming
-- Execution time and research performance metrics
-- Clickable source references and evidence snippets
-- Downloadable Markdown research reports
-- Automated unit and integration testing
-
-## Agent Architecture
-
-ResearchAI uses a stateful LangGraph workflow rather than a single LLM prompt.
-
-```mermaid
-flowchart TD
-    A([User Question]) --> B[Planner]
-    B --> C[Web Researcher]
-    C --> D[Evidence Evaluator]
-    D --> E{Conditional Router}
-    E -->|Insufficient evidence| F[Replanner]
-    F --> C
-    E -->|Sufficient evidence or limit reached| G[Report Generator]
-    G --> H[Evidence Checks]
-    H --> I([Final Research Report])
-```
-
-### Workflow
-
-1. **Planner:** Decomposes the research question into targeted search queries using structured LLM output.
-
-2. **Researcher:** Retrieves web search results through DDGS, with automatic fallback between Google, Bing and Brave.
-
-3. **Evaluator:** Assesses whether the collected evidence is sufficient to answer the research question.
-
-4. **Conditional Router:** Determines whether the agent should perform additional research or generate the final report.
-
-5. **Replanner:** Generates alternative search queries based on missing information identified by the evaluator.
-
-6. **Report Generator:** Produces a structured Markdown report using the collected evidence.
-
-7. **Citation Validator:** Checks the source number, verbatim quote, shared terms and numeric consistency before displaying a finding.
-
-A maximum of two research rounds prevents uncontrolled execution loops.
-
-## Real-Time Agent Activity
-
-The Flask backend streams newline-delimited JSON (NDJSON) events to the browser as LangGraph nodes complete execution.
-
-This allows users to monitor the research process without waiting for the entire workflow to finish.
-
-![Agent Activity](screenshots/agent-activity.png)
-
-## Research Reports
-
-Generated reports include:
-
-- Executive summary
-- Key findings
-- Limitations and uncertainties
-- Numbered citations with supporting quotes for accepted findings
-
-![Research Report](screenshots/research-report.png)
-
-Reports can be downloaded as Markdown files with their corresponding source references.
-
-## Source References
-
-The researcher fetches public HTTPS HTML pages (up to 1.5 MB, one same-host redirect) and ranks paragraphs by question terms. It prioritizes distinct hosts and shares up to ten passages with the evaluator and writer. The dashboard and Markdown export distinguish page excerpts from search snippets. Page requests go directly from your machine to the source sites.
-
-Duplicate URLs are removed, while previously collected sources are preserved across research iterations.
-
-![Source References](screenshots/sources.png)
-
-## Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python 3.12 | Core application development |
-| LangGraph | Stateful agent orchestration |
-| LangChain | LLM integration |
-| Ollama | Local model inference |
-| Llama 3.2 3B | Planning, evaluation and report generation |
-| Pydantic | Structured output validation |
-| DDGS | Multi-provider web search |
-| Flask | Web server and streaming API |
-| JavaScript | Frontend logic and event processing |
-| HTML/CSS | Responsive research dashboard |
-| pytest | Automated testing |
-
-## Installation
-
-### Prerequisites
-
-- Python 3.12
-- Ollama installed locally
-- Internet connection for web research
-
-### 1. Clone the repository
+Use Python 3.12 and [Ollama](https://ollama.com/download). Start the Ollama desktop app before launching the server. Internet access is required for web search.
 
 ```bash
 git clone https://github.com/DenisBallgjini/langgraph-research-agent.git
 cd langgraph-research-agent
-```
-
-### 2. Create a virtual environment
-
-```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
-```
-
-On Windows:
-
-```powershell
-.venv\Scripts\activate
-```
-
-### 3. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Download the local language model
-
-```bash
-ollama pull llama3.2:3b
-```
-
-Ensure Ollama is running before starting the application.
-
-### 5. Launch ResearchAI
-
-```bash
+python -m pip install -r requirements.txt
+ollama pull qwen3:4b
 python app.py
 ```
 
-Open the dashboard at:
+Open [the dashboard](http://127.0.0.1:5001). If another app uses that port, run `RESEARCH_PORT=5031 python app.py` and open [port 5031](http://127.0.0.1:5031). The command-line alternative is `python agent.py`.
 
-http://127.0.0.1:5001
+Qwen3 4B is the default. To use Llama instead, install it with `ollama pull llama3.2:3b` and select it in the dashboard or run `RESEARCH_MODEL=llama3.2:3b python app.py`. The selector lists configured models, including ones you may need to download.
 
-The Flask development server is intended for local use.
+## Try a research session
 
-## Command-Line Interface
+1. Select **Quick** and ask “How do solar and lunar eclipses differ in the positions of Earth and the Moon?”
+2. Select a numbered reference beneath a finding. Compare its quotation with the passage and open the original page. Check whether the excerpt actually supports the interpretation.
+3. Download a PDF or Markdown report. Choose **Ask a follow-up** to search again using the previous question as context. Generated answers never become evidence for the next search.
+4. Use the sidebar to search saved reports. Deleting a report removes its local history entry. Follow-ups keep their copy of the previous question.
 
-ResearchAI can also be executed without the web interface:
+![Report with cited passages and expandable references](screenshots/research-report.png)
 
-```bash
-python agent.py
+| Depth | Search rounds | Queries per round | Results per query | Web job budget |
+| --- | ---: | ---: | ---: | ---: |
+| Quick | 1 | 1 | 5 | 3 minutes |
+| Standard | 1–2 | up to 3 | 3 | 6 minutes |
+| Deep | 2–3 | up to 3 | 4 | 10 minutes |
+
+Quick searches the question directly. Standard can refine its plan when coverage is weak. Deep requests a second perspective even if the first round appears sufficient. Time limits and cancellation are cooperative. A search, page fetch or inference already in progress can finish before the stop takes effect. Cancelled jobs are excluded from history.
+
+## How a report is built
+
+```mermaid
+flowchart TD
+    Q[Question and optional previous topic] --> P[Plan queries]
+    P --> S[Search and deduplicate]
+    S --> E[Extract HTML or PDF passages]
+    E --> A[Evaluate coverage]
+    A -->|More evidence needed and budget left| R[Revise queries]
+    R --> S
+    A -->|Ready or round limit reached| W[Draft claims with quotes]
+    W --> V[Check IDs, quotations and numbers]
+    V --> J[Model review for claim support and disagreement]
+    J --> H[Report and local history]
+    H --> X[PDF and Markdown exports]
 ```
 
-The terminal displays research activity, generated reports, source references and execution metrics.
+- **Search.** DDGS tries multiple providers. A shortened query can recover empty searches. The planner retains the original topic and checks new queries for overlapping subject terms.
+- **Evidence.** Public HTTPS retrieval accepts HTML or PDF up to 1.5 MB and follows one same-host redirect. HTML ranking uses question terms and definition labels. A separate process reads up to 20 PDF pages. Scanned documents require OCR and are unsupported. If extraction fails, the reference is labeled as a search snippet.
+- **Source assessment.** The app displays host, domain category, available publication metadata and evidence type. It favors different hosts and uses up to ten passages. Domain labels are heuristics. Neither two hosts nor a government or academic suffix prove independent confirmation.
+- **Review.** Each finding needs a valid reference, a matching quotation, shared terms and matching numbers. A second call to the same local model evaluates support and flags possible disagreement. Unsupported findings are withheld. Limited coverage or a matching quote can still accompany an incomplete answer.
 
-## Earlier performance benchmark (snippet-only version)
+![Source details and links](screenshots/sources.png)
 
-The application was developed and tested on a MacBook Air with 8 GB of RAM using local LLM inference.
+## Evaluation
 
-| Benchmark | Result |
-|---|---:|
-| Python vs Java research | 37.2 seconds |
-| Sources collected | 8 |
-| Research rounds | 1 |
-| AI in healthcare research | 36.63 seconds |
-| Renewable energy research | 16 unique sources |
-| Maximum research rounds | 2 |
-| Paid LLM API costs | None |
+In a fixed test with eight supported claims and eight deliberately altered claims, Qwen3 4B classified 13/16 correctly and Llama 3.2 3B classified 11/16 correctly. Each rejected three valid claims. This measures a single review step on short synthetic examples. It does not measure overall research accuracy.
 
-These are observed results from individual development runs, not controlled performance averages.
+Three live first attempts produced one useful answer, one partial answer and one empty search. The empty search worked on retry. [See the underlying data and reproduction commands](docs/evaluation.md).
 
-Execution time varies depending on model inference speed, search provider availability and research complexity.
+## Testing
 
-## Automated Testing
-
-The project includes 36 automated tests covering agent logic and Flask integration.
+The 67-test offline suite uses mocked search and inference, generated PDFs, temporary history databases and the real LangGraph workflow. The JavaScript check requires Node.js.
 
 ```bash
+python -m pip check
 python -m pytest -q
+node --check static/script.js
 ```
 
-Observed development result:
+The test workflow is designed for pushes and pull requests. Live web and model evaluations run separately.
 
-```text
-36 passed
-```
+## Privacy and limitations
 
-Test coverage includes:
+Run one Flask process on localhost for one trusted user. Inference defaults to local Ollama. Queries, including follow-up context, go to external search providers and page requests reach third-party sites. Keep private information out of research questions.
 
-- Valid and invalid citation IDs
-- Conditional routing
-- Research iteration limits
-- Source deduplication
-- Source preservation across iterations
-- Empty search results
-- Homepage availability
-- API input validation
-- Streamed research responses
+The app stores unencrypted reports and a signing key in the ignored `instance/` directory. Set `RESEARCH_HOME` to choose another folder. A signed browser cookie selects the history and expires after 90 days of inactivity. Clearing the cookie, changing host or losing the key can disconnect saved reports without deleting them. There is no account system or multi-user hosting support.
 
-Tests use mocked search results and agent responses where appropriate to remain independent of live external services.
+Search availability and local model speed vary. A model can miss conflicts, reject valid evidence or accept a misleading interpretation. Verify important claims using the original publication. Markdown preserves Unicode better than the bundled PDF font for some scripts.
 
-## Project Structure
+## Project guide
 
-```text
-langgraph-research-agent/
-├── agent.py
-├── tools.py
-├── app.py
-├── test_agent.py
-├── test_app.py
-├── requirements.txt
-├── .gitignore
-├── README.md
-├── static/
-│   ├── script.js
-│   └── style.css
-├── templates/
-│   └── index.html
-└── screenshots/
-    ├── dashboard.png
-    ├── agent-activity.png
-    ├── research-report.png
-    └── sources.png
-```
-
-## Engineering Decisions
-
-### Local-first inference
-
-The application uses a lightweight 3B parameter model to demonstrate autonomous AI workflows on consumer hardware without paid LLM APIs.
-
-### Bounded research execution
-
-Conditional routing allows the agent to adapt its research strategy, while a fixed iteration limit prevents infinite loops.
-
-### Structured LLM outputs
-
-Pydantic validates research plans and evidence evaluations. Fallback strategies handle invalid model-generated structures.
-
-### Streaming communication
-
-NDJSON streaming provides real execution updates between the Python backend and browser interface.
-
-### Safe frontend rendering
-
-Generated report text and source content are rendered using DOM text operations instead of injecting unrestricted AI-generated HTML.
-
-## Known Limitations
-
-ResearchAI is an experimental AI engineering portfolio project, not a production-grade research system.
-
-- Blocked, oversized, non-HTML or script-rendered pages may yield only a search snippet.
-- Search provider availability and result quality may vary.
-- The local 3B model may generate incomplete or repetitive research plans.
-- Evidence sufficiency is an LLM assessment, not an independent factual verification.
-- Matching quotes can still be misleading or contradict the proposed interpretation.
-- The writer withholds unmatched findings. It may decline a question even when evidence exists.
-- Source credibility and factual accuracy are not independently verified.
-- Report generation uses a limited subset of collected sources to manage context size.
-- Dependencies are not pinned to exact versions.
-- The application is designed for local development rather than public production deployment.
-
-## Potential Future Improvements
-
-- PDF and multi-passage support
-- Semantic citation verification
-- Source credibility scoring
-- Parallel research execution
-- Persistent research history
-- Support for larger language models
-- Production deployment configuration
+| File | Responsibility |
+| --- | --- |
+| `agent.py`, `planning.py` | Graph, query planning, coverage and routing |
+| `tools.py`, `evidence.py`, `documents.py` | Search, page extraction and evidence checks |
+| `models.py`, `reporting.py`, `review.py` | Local inference, writing and claim review |
+| `app.py`, `jobs.py`, `archive.py` | Streaming, cancellation, SQLite history and downloads |
+| `templates/`, `static/` | Responsive dashboard |
+| `benchmarks/` | Live and fixed evaluations with recorded results |
 
 ## Author
 
-**Denis Ballgjini**
-
-Computer Engineering Student | AI Engineering Portfolio, Focused on AI Engineering, LLM Applications and
-Intelligent Agent Systems.
-
-[GitHub Profile](https://github.com/DenisBallgjini)
-
----
-
-Built as a hands-on project exploring autonomous AI agents, stateful workflow orchestration, local LLM integration and full-stack AI application development.
+**[Denis Ballgjini](https://github.com/DenisBallgjini)** · Computer Engineering Student

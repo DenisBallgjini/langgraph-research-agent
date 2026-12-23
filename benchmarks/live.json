@@ -1,0 +1,115 @@
+[
+  {
+    "question": "What does Python enumerate return, and how does its start argument work?",
+    "seconds": 59.83,
+    "model": "qwen3:4b",
+    "sources": [
+      {
+        "url": "https://realpython.com/python-enumerate/",
+        "origin": "Search snippet",
+        "published": "",
+        "page": null
+      },
+      {
+        "url": "https://www.geeksforgeeks.org/python/enumerate-in-python/",
+        "origin": "Page excerpt",
+        "published": "2017-07-12",
+        "page": null
+      },
+      {
+        "url": "https://www.w3schools.com/python/ref_func_enumerate.asp",
+        "origin": "Page excerpt",
+        "published": "",
+        "page": null
+      },
+      {
+        "url": "https://www.geeksforgeeks.org/python/what-does-the-enumerate-function-in-python-do/",
+        "origin": "Page excerpt",
+        "published": "2024-03-18",
+        "page": null
+      },
+      {
+        "url": "https://realpython.com/ref/builtin-functions/enumerate/",
+        "origin": "Search snippet",
+        "published": "",
+        "page": null
+      }
+    ],
+    "domains": 3,
+    "findings": 3,
+    "exact_matches": 3,
+    "claims": [
+      {
+        "claim": "enumerate() returns pairs in the form (index, element) during iteration",
+        "source": 2
+      },
+      {
+        "claim": "enumerate() accepts an optional start argument to set the initial index value",
+        "source": 1
+      },
+      {
+        "claim": "enumerate() adds a counter to an iterable and returns it as an enumerate object",
+        "source": 4
+      }
+    ],
+    "removed": 2
+  },
+  {
+    "question": "Why does SQLite allow only one simultaneous write transaction?",
+    "seconds": 65.36,
+    "model": "qwen3:4b",
+    "sources": [
+      {
+        "url": "https://sqlite.org/lang_transaction.html",
+        "origin": "Page excerpt",
+        "published": "",
+        "page": null
+      },
+      {
+        "url": "https://stackoverflow.com/questions/4060772/sqlite-concurrent-access",
+        "origin": "Search snippet",
+        "published": "",
+        "page": null
+      },
+      {
+        "url": "https://oldmoe.blog/2024/07/08/the-write-stuff-concurrent-write-transactions-in-sqlite/",
+        "origin": "Search snippet",
+        "published": "",
+        "page": null
+      },
+      {
+        "url": "https://sqlite.org/lockingv3.html",
+        "origin": "Page excerpt",
+        "published": "",
+        "page": null
+      },
+      {
+        "url": "https://stackoverflow.com/questions/10325683/can-i-read-and-write-to-a-sqlite-database-concurrently-from-multiple-connections",
+        "origin": "Search snippet",
+        "published": "",
+        "page": null
+      }
+    ],
+    "domains": 3,
+    "findings": 1,
+    "exact_matches": 1,
+    "claims": [
+      {
+        "claim": "SQLite allows only one simultaneous write transaction",
+        "source": 1
+      }
+    ],
+    "removed": 4
+  },
+  {
+    "question": "How do solar and lunar eclipses differ in the positions of Earth and the Moon?",
+    "seconds": 5.9,
+    "model": "qwen3:4b",
+    "sources": [],
+    "domains": 0,
+    "findings": 0,
+    "exact_matches": 0,
+    "claims": [],
+    "removed": 0
+  }
+]

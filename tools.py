@@ -1,11 +1,32 @@
-from ddgs import DDGS
+import re
 from time import perf_counter
+
+from ddgs import DDGS
 
 
 def web_search(query: str, max_results: int = 3):
-    print(f"\n[Search] Searching for: {query}", flush=True)
+    results = _search(query, max_results, ["google", "bing", "brave"])
+    if results:
+        return results
+    # Some engines return no matches for a long question. Try a short keyword query once.
+    stop = set(
+        "what why with from which where when there their does have that they these those would into about between".split()
+    )
+    keywords = list(
+        dict.fromkeys(
+            w
+            for w in re.findall(r"[\w+-]{3,}", query)
+            if w.lower() not in stop and w.lower() not in {"the", "and", "for", "how", "are"}
+        )
+    )
+    compact = " ".join(keywords[:8])
+    if compact and compact != query:
+        return _search(compact, max_results, ["duckduckgo", "bing"])
+    return []
 
-    backends = ["google", "bing", "brave"]
+
+def _search(query, max_results, backends):
+    print("[Search] Looking up sources", flush=True)
 
     for backend in backends:
         start = perf_counter()
@@ -27,17 +48,24 @@ def web_search(query: str, max_results: int = 3):
             print(f"[Search] Found {len(results)} results")
             print(f"[Search] Completed in {elapsed:.2f} seconds")
 
-            return [
+            rows = [
                 {
                     "title": result["title"],
                     "url": result["href"],
                     "snippet": result["body"],
                 }
                 for result in results
+                if isinstance(result, dict)
+                and all(
+                    isinstance(result.get(k), str) and result[k].strip()
+                    for k in ("title", "href", "body")
+                )
             ]
+            if rows:
+                return rows
 
         except Exception as error:
-            print(f"[Search] {backend} failed: {error}")
+            print(f"[Search] {backend} unavailable ({type(error).__name__})")
 
     print("[Search] All providers failed.")
 

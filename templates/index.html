@@ -1,204 +1,51 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>ResearchAI | Autonomous Research Agent</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-</head>
-
-<body>
-
-    <div class="app-container">
-
-        <aside class="sidebar">
-
-            <div class="brand">
-                <div class="brand-icon">R</div>
-                <div>
-                    <h2>ResearchAI</h2>
-                    <p>Intelligence, automated.</p>
-                </div>
-            </div>
-
-            <div class="sidebar-label">WORKSPACE</div>
-
-            <nav class="navigation">
-                <button class="nav-item active">
-                    Research Dashboard
-                </button>
-            </nav>
-
-            <div class="sidebar-label">AGENT CONFIGURATION</div>
-
-            <div class="config-item">
-                <span>Language Model</span>
-                <strong>Llama 3.2 3B</strong>
-            </div>
-
-            <div class="config-item">
-                <span>Framework</span>
-                <strong>LangGraph</strong>
-            </div>
-
-            <div class="config-item">
-                <span>Search Engine</span>
-                <strong>DDGS</strong>
-            </div>
-
-            <div class="config-item">
-                <span>Maximum Research Rounds</span>
-                <strong>2</strong>
-            </div>
-
-            <div class="sidebar-footer">
-                <div class="status-dot"></div>
-                Local inference
-            </div>
-
-        </aside>
-
-        <main class="main-content">
-
-            <header class="topbar">
-                <div>
-                    <span class="eyebrow">AI RESEARCH WORKSPACE</span>
-                    <h1>Research Dashboard</h1>
-                    <p>Plan, investigate, evaluate and discover.</p>
-                </div>
-
-                <div class="engine-badge">
-                    Powered by Ollama
-                </div>
-            </header>
-
-            <section class="research-card">
-
-                <span class="eyebrow">NEW INVESTIGATION</span>
-
-                <h2>What would you like to research?</h2>
-
-                <p>
-                    Enter a question and let the autonomous agent
-                    investigate multiple sources and generate a
-                    structured research report.
-                </p>
-
-                <form id="research-form">
-
-                    <textarea
-                        id="research-question"
-                        placeholder="Explore a topic, compare technologies, investigate a question..."
-                        required
-                    ></textarea>
-
-                    <div class="form-footer">
-                        <span>Autonomous multi-step research</span>
-
-                        <button type="submit" id="research-button">
-                            Start Research
-                        </button>
-                    </div>
-
-                </form>
-
-            </section>
-
-            <section class="metrics-grid">
-
-                <div class="metric-card">
-                    <span>Sources Collected</span>
-                    <h2 id="source-count">—</h2>
-                    <p>Unique web sources</p>
-                </div>
-
-                <div class="metric-card">
-                    <span>Research Rounds</span>
-                    <h2 id="round-count">—</h2>
-                    <p>Autonomous iterations</p>
-                </div>
-
-                <div class="metric-card">
-                    <span>Execution Time</span>
-                    <h2 id="execution-time">—</h2>
-                    <p>Total research duration</p>
-                </div>
-
-                <div class="metric-card">
-                    <span>Evidence Status</span>
-                    <h2 id="evidence-status">—</h2>
-                    <p>Agent evaluation</p>
-                </div>
-
-            </section>
-
-            <section class="activity-card">
-
-                <h2>Agent Activity</h2>
-
-                <p>Follow the autonomous research workflow.</p>
-
-                <div id="activity-log" class="activity-log">
-                    <div class="activity-empty">
-                        Waiting for a research question...
-                    </div>
-                </div>
-
-            </section>
-
-            <section class="report-card">
-
-                <div class="section-header">
-
-                    <div>
-                        <h2>Research Report</h2>
-                        <p>AI-generated analysis and findings.</p>
-                    </div>
-
-                    <button id="download-button" disabled>
-                        Download Report
-                    </button>
-
-                </div>
-
-                <div id="report-content" class="report-content">
-                    <div class="empty-state">
-                        <h3>No research yet</h3>
-                        <p>
-                            Start an investigation to generate
-                            your first research report.
-                        </p>
-                    </div>
-                </div>
-
-            </section>
-
-            <section class="sources-card">
-
-                <h2>Source References</h2>
-
-                <p>Web evidence collected during research.</p>
-
-                <div id="source-list">
-                    <div class="empty-state">
-                        Sources will appear here after research.
-                    </div>
-                </div>
-
-            </section>
-
-            <footer class="main-footer">
-                ResearchAI · Local LLM · LangGraph · Python
-            </footer>
-
-        </main>
-
-    </div>
-
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
-
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResearchAI · Research workspace</title>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/script.js"></script>
+</head><body>
+<aside id="rail">
+<header><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#b3f1cd"/><g stroke="#122d31" stroke-width="2.4" fill="none"><circle cx="15" cy="15" r="8"/><path d="M21 21l6 6M11 15h8M15 11v8"/></g></svg>ResearchAI</header>
+<button id="new" class="mint"><span>＋</span> New research</button>
+<div class="rail-section">Saved reports</div>
+<input type="search" id="filter" aria-label="Filter reports" placeholder="Search history">
+<nav id="history" aria-label="Saved reports"></nav>
+<div class="foot"><strong>ResearchAI · v1.0</strong><br>Local inference · Ollama</div>
+</aside>
+<main>
+<div class="bar"><button id="menu" aria-controls="rail" aria-expanded="false">☰ Library</button><span>Workspace &nbsp; / &nbsp; <b id="location">New research</b></span><span class="status">● &nbsp;Local workspace</span></div>
+<div class="wrap">
+<section id="start">
+<div class="kicker">RESEARCH DESK</div>
+<h1>What would you like<br>to investigate?</h1>
+<p>Explore the web, compare findings and trace claims to their sources.</p>
+</section>
+<form id="research-form">
+<div id="context" hidden><span id="previous"></span><button type="button" id="unlink">Clear context</button></div>
+<textarea id="research-question" aria-label="Research question" placeholder="Ask a research question…" maxlength="1000" required rows="3"></textarea>
+<div class="controls"><select id="depth" aria-label="Research depth"><option value="quick">Quick · 1 round</option><option value="standard" selected>Standard · up to 2 rounds</option><option value="deep">Deep · up to 3 rounds</option></select>
+<select id="model" aria-label="Local model">{% for model in models %}<option>{{model}}</option>{% endfor %}</select>
+<button id="research-button" class="primary">Research &nbsp; ↗</button><button type="button" id="cancel" hidden>Stop research</button></div>
+</form>
+<p class="hint">Search queries go to external providers. Keep confidential information out of your questions.</p>
+<div id="examples">
+<h3>Try a question</h3>
+<div class="suggestions">
+<button><small>01 &nbsp; / &nbsp; Computing</small>How does SQLite handle concurrent writes?</button>
+<button><small>02 &nbsp; / &nbsp; Science</small>What causes a total solar eclipse?</button>
+<button><small>03 &nbsp; / &nbsp; Python</small>What does Python enumerate return, and how does its start argument work?</button>
+</div></div>
+<p role="alert" id="error" hidden></p>
+<section id="progress" hidden aria-live="polite">
+<div class="row"><h2 id="stage">Searching</h2><span id="clock"></span></div><progress id="pulse"></progress><ol id="steps"></ol>
+</section>
+<article id="output" hidden>
+<div class="row"><div class="kicker">RESEARCH REPORT</div><div class="actions"><a id="pdf" download>↓ PDF</a><a id="md" download>↓ Markdown</a><button id="delete">Delete</button></div></div>
+<h1 id="subject"></h1><p id="topic"></p>
+<div id="metrics"></div>
+<div id="warning" hidden></div>
+<div class="columns"><div id="report"></div><section id="references"><h2>Sources</h2><div id="sources"></div></section></div>
+<div class="row end"><p>Review the original sources before relying on an answer.</p><button class="primary" id="follow">Ask a follow-up ↑</button></div>
+</article>
+</div></main>
+</body></html>
